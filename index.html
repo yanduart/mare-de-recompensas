@@ -9,11 +9,14 @@
     #jogo.preparando { visibility:hidden; opacity:0 }
   </style>
   <title>Maré de Recompensas</title>
+  <meta name="application-name" content="Maré de Recompensas">
+  <meta name="apple-mobile-web-app-title" content="Maré">
   <meta name="author" content="Yan Duarte">
-  
-  
-  
-  
+  <link rel="icon" href="icones/mare.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
+  <link rel="icon" type="image/png" sizes="32x32" href="icones/mare-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="icones/mare-16.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icones/mare-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icones/mare-180.png">
   <style>* { box-sizing: border-box; }
 [hidden] { display: none !important; }
 :root {
@@ -769,7 +772,8 @@ dialog .link { display: block; margin: 0.5em auto 0; font-size: 16px; }
   
   
   
-<link rel="icon" href="data:image/png;base64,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"></head>
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
 <body>
   <main id="jogo" class="preparando" aria-label="Maré de Recompensas">
     <canvas id="mar" aria-label="Área de jogo. Mova o submarino com as setas, WASD ou arrastando na tela."></canvas>
