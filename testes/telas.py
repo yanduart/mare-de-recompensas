@@ -50,6 +50,19 @@ async function aguardar(fn, mensagem) {
   throw Error(mensagem);
 }
 const toque = (type,...touchPoints) => enviar('Input.dispatchTouchEvent',{type,touchPoints});
+async function conferirBloqueio() {
+  await aguardar(()=>document.querySelector('#girarTela')?.open, 'Sem aviso de rotação');
+  assert(await avaliar(()=>{
+    const aviso = document.getElementById('girarTela');
+    return aviso.matches(':modal') && aviso.offsetWidth > 0 &&
+      !document.getElementById('vertical') &&
+      !aviso.dispatchEvent(new Event('cancel',{cancelable:true}));
+  }), 'O jogo permite continuar na vertical');
+  for (const type of ['keyDown','keyUp'])
+    await enviar('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  await pintar();
+  assert(await avaliar(()=>document.getElementById('girarTela').open),'Esc fechou o aviso de rotação');
+}
 // Os gestos devem atingir o quadro já pintado, inclusive em máquinas lentas.
 const pintar = () => avaliar(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true)))));
 
@@ -118,7 +131,7 @@ try {
     await tamanho(w,h);
     await pintar();
     if (w<h) {
-      assert(await avaliar(()=>document.querySelector('#girarTela')?.offsetWidth),'Sem aviso de rotação em '+w+' × '+h);
+      await conferirBloqueio();
       continue;
     }
     const ponto = await avaliar(()=>{
@@ -163,10 +176,32 @@ try {
     await aguardar(()=>Analogico.direcao()?.dx>.8,'Analógico não respondeu ao toque');
     await toque('touchEnd');
     await aguardar(()=>Analogico.direcao()===null,'Analógico travou após soltar');
-    await avaliar(()=>{
-      document.getElementById('pausa').click();
-      document.getElementById('voltar').click();
-    });
+    if (w===844 || w===1024) {
+      const tempo = () => document.getElementById('tempo').textContent;
+      await tamanho(h,w);
+      await conferirBloqueio();
+      const antes = await avaliar(tempo);
+      await esperar(1250);
+      assert.equal(await avaliar(tempo),antes,'Relógio avançou em retrato');
+      await tamanho(w,h);
+      await pintar();
+      assert(await avaliar(()=>!document.getElementById('girarTela').open),'Aviso ficou aberto em paisagem');
+      assert.equal(await avaliar(tempo),antes,'Tempo em retrato descontado da partida');
+      await aguardar(()=>document.getElementById('tempo').textContent!=='' &&
+        document.getElementById('analogico').offsetWidth, 'O analógico não voltou');
+      await esperar(1100);
+      assert.notEqual(await avaliar(tempo),antes,'Relógio não voltou em paisagem');
+    }
+    await avaliar(()=>document.getElementById('pausa').click());
+    if (w===844) {
+      await tamanho(h,w);
+      await conferirBloqueio();
+      await tamanho(w,h);
+      await pintar();
+      assert(await avaliar(()=>document.getElementById('janela').open &&
+        !document.getElementById('girarTela').open), 'Girar desfez a pausa manual');
+    }
+    await avaliar(()=>document.getElementById('voltar').click());
   }
 } catch (erro) {
   console.error('Falha no teste de telas • '+erro.message);

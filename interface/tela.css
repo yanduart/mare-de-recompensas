@@ -11,7 +11,7 @@ html { overscroll-behavior:none; -webkit-text-size-adjust:100%; text-size-adjust
   text-align:center;
   font:bold 16px 'Trebuchet MS',Arial,sans-serif;
 }
-#girarTela::backdrop { background:#00122cc9; }
+#girarTela::backdrop { background:#00122c; }
 #girarTela svg { display:block; margin:auto; }
 #girarTela h2 { color:#ffe36e; font-size:25px; margin:12px 0; }
 #girarTela p { margin:0 auto 16px; max-width:26ch; line-height:1.4; }
@@ -26,5 +26,4 @@ html { overscroll-behavior:none; -webkit-text-size-adjust:100%; text-size-adjust
 }
 #horizontal { background:#ffda43; color:#432716; box-shadow:inset 0 -4px #ec8a15; }
 #horizontal[hidden] { display:none; }
-#vertical { color:#beefff; background:transparent; margin-top:5px; }
 #girarTela button:focus-visible { outline:3px solid #fff; outline-offset:3px; }

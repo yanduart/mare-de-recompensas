@@ -14,7 +14,9 @@ O iniciador `jogar.py` se comunica apenas com a janela local por uma porta tempo
 
 ## Celular e tablet
 
-[Abra o jogo no celular](https://yanduart.github.io/mare-de-recompensas/) ou gere o HTML portátil com `python -B testes/portatil.py` e leve `distribuicao/Mare-de-Recompensas.html` para um navegador que aceite arquivos locais. Onde o navegador permite, o jogo solicita tela cheia e [orientação horizontal](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock) ao tocar. Na partida, arraste o pequeno analógico no canto inferior esquerdo ou deslize o dedo pelo mar.
+[Abra o jogo no celular](https://yanduart.github.io/mare-de-recompensas/) ou gere o HTML portátil com `python -B testes/portatil.py` e leve `distribuicao/Mare-de-Recompensas.html` para um navegador que aceite arquivos locais. O jogo funciona **somente na horizontal** em celulares e tablets. Ao virar o aparelho para a vertical, o relógio e os inimigos param. A partida continua ao virar de volta. Uma pausa manual continua valendo.
+
+Onde o navegador permite, o jogo solicita tela cheia e [orientação horizontal](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock) ao tocar. Na partida, arraste o pequeno analógico no canto inferior esquerdo ou deslize o dedo pelo mar.
 
 O site, a versão portátil, o [index.html](index.html) aberto diretamente e o atalho sem Python usam o armazenamento do navegador. Para proteger o progresso antes de limpar os dados, use **Progresso → Exportar arquivo** e guarde o JSON no aparelho. O navegador pode pedir um toque para liberar o som.
 

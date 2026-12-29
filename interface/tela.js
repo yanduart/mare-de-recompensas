@@ -6,6 +6,10 @@ const Tela = (() => {
   const opcoes = document.getElementById('tela');
   let aviso;
 
+  function bloqueada() {
+    return Boolean(aviso && toque.matches && retrato.matches);
+  }
+
   async function horizontal() {
     try {
       if (!document.fullscreenElement && document.fullscreenEnabled)
@@ -27,20 +31,19 @@ const Tela = (() => {
     if (!document.fullscreenElement) screen.orientation?.unlock?.();
   });
 
-  function orientar() {
-    if (!retrato.matches || !toque.matches) {
-      aviso.close();
-      return;
-    }
-    // Uma mudança de posição no meio da partida não deve esconder os inimigos.
-    if (document.getElementById('placar')?.hidden === false) return;
-    if (!aviso.open) aviso.showModal();
-  }
-
-  function iniciar() {
+  function iniciar(aoGirar = () => {}) {
     if (!toque.matches || document.body.classList.contains('previa') || aviso) return;
+    function orientar() {
+      const bloquear = bloqueada();
+      if (aviso.open === bloquear) return;
+      if (bloquear) aviso.showModal();
+      else aviso.close();
+      aoGirar(bloquear);
+    }
+
     aviso = document.createElement('dialog');
     aviso.id = 'girarTela';
+    aviso.setAttribute('closedby', 'none');
     aviso.setAttribute('aria-labelledby','instruirGiro');
     aviso.innerHTML = `
       <svg width="92" height="80" viewBox="0 0 46 40" aria-hidden="true">
@@ -51,9 +54,8 @@ const Tela = (() => {
         <path fill="#ffe16c" d="M22 26h2v-2h4v2h3v4h-9z"/>
       </svg>
       <h2 id="instruirGiro">Vire o aparelho</h2>
-      <p>Jogue na horizontal para ver mais do oceano.</p>
-      <button id="horizontal">Jogar na horizontal</button>
-      <button id="vertical">Continuar na vertical</button>`;
+      <p>O jogo funciona na horizontal. Vire a tela de lado para continuar.</p>
+      <button id="horizontal">Jogar na horizontal</button>`;
     document.body.append(aviso);
     const girar = aviso.querySelector('#horizontal');
     girar.hidden = !screen.orientation?.lock;
@@ -62,11 +64,18 @@ const Tela = (() => {
       if (retrato.matches) aviso.querySelector('p').textContent =
         'Ative a rotação automática e vire o aparelho de lado.';
     };
-    aviso.querySelector('#vertical').onclick = () => aviso.close();
-    aviso.addEventListener('keydown', e => e.stopPropagation());
+    // Esc e o gesto de voltar não devem liberar a partida em retrato.
+    aviso.addEventListener('cancel', e => e.preventDefault());
+    toque.addEventListener('change', orientar);
+    aviso.addEventListener('keydown', e => {
+      if (e.key === 'Escape') e.preventDefault();
+      e.stopPropagation();
+    });
+    // Reponha o aviso em navegadores que ignoram closedby.
+    aviso.addEventListener('close', orientar);
     retrato.addEventListener('change', orientar);
     orientar();
-    // A tela cheia exige uma interação. Respeite quem preferiu jogar em pé.
+    // A tela cheia exige uma interação do jogador.
     function tentar(e) {
       if (!e.isTrusted || retrato.matches || !e.target.closest('#mergulhar,#pular,#iniciar,#ouvir')) return;
       document.removeEventListener('click', tentar, true);
@@ -74,5 +83,5 @@ const Tela = (() => {
     }
     document.addEventListener('click', tentar, true);
   }
-  return { iniciar };
+  return { iniciar, bloqueada };
 })();

@@ -95,7 +95,7 @@
 
   function sincronizarMusica() {
     const menu = noMenu() || (estado === 'abertura' && !$('jogo').classList.contains('preparando'));
-    const tema = !som || !window.AudioContext ? null : outraFase.open ? AmbienteGruta :
+    const tema = !som || !window.AudioContext || Tela.bloqueada() ? null : outraFase.open ? AmbienteGruta :
       menu ? faixaMenu : estado === 'jogando' ? faixa : null;
     // O diálogo de ajuda pertence ao menu. Abrir e fechar preserva o compasso.
     if (tema !== tocando) {
@@ -245,6 +245,8 @@
   }
 
   function ajustar() {
+    // Preserve as posições da partida enquanto o jogador vira o aparelho.
+    if (jogo && Tela.bloqueada()) return;
     const w = mar.clientWidth, h = mar.clientHeight;
     if (!w || !h) return;
     const escala = Math.min(w / 320, h / 360);
@@ -782,7 +784,7 @@
 
   function quadro(agora) {
     // O tempo real define a duração. Passos curtos evitam perder colisões.
-    if (estado === 'saiu' || outraFase.open) return;
+    if (estado === 'saiu' || outraFase.open || Tela.bloqueada()) return;
     if (document.hidden && estado !== 'jogando' && estado !== 'finalizando') return;
     // Uma janela estática só precisa do último quadro e de ajustes ao redimensionar.
     if (!janela.open) Relogio.pedir(quadro);
@@ -830,7 +832,19 @@
     revelarEm: previa ? 0 : 2000,
     revelar() {
       $('jogo').classList.remove('preparando');
-      Tela.iniciar();
+      Tela.iniciar(bloqueada => {
+        if (bloqueada) {
+          soltarControles();
+          Relogio.cancelar(quadro);
+          SonsChefe.parar();
+        } else if (estado !== 'abertura') {
+          ajustar();
+          // Desconte a espera pela rotação sem desfazer uma pausa manual.
+          anterior = performance.now();
+          Relogio.pedir(quadro);
+        }
+        sincronizarMusica();
+      });
       sincronizarMusica();
     },
     reduzido: movimentoReduzido.matches,
