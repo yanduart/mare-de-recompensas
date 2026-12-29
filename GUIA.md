@@ -81,7 +81,7 @@ O submarino passa pelo recife em três planos. A rolagem segue o relógio da par
 
 Quando o relógio marca **1:12**, a água escurece e o recife começa a desacelerar. Primeiro surge a silhueta do galeão. Um feixe de luz percorre as velas e o casco, e as escotilhas se iluminam em sequência. Nos últimos cinco segundos antes da luta, o peixe-espada foge primeiro, seguido pelas águas-vivas. Os animais [em fuga](previas/galeria.html#fuga) ficam menores e deixam de causar dano. As moedas continuam disponíveis.
 
-Em **1:00**, a câmera para junto ao galeão. As algas, a bandeira rasgada e os feixes de luz continuam se movendo. As janelas piscam em momentos diferentes. Por volta de **0:57**, um vulto mostra o rosto de esqueleto na janela do meio. Ele reaparece algumas vezes e não interfere na partida. A pausa congela o cenário e a opção de reduzir movimento do sistema mantém o fundo da luta estático.
+Em **1:00**, a câmera para junto ao galeão. As algas, a bandeira rasgada e os feixes de luz continuam se movendo. As janelas piscam em momentos diferentes. Por volta de **0:57**, um vulto mostra o rosto de esqueleto na janela do meio. Ele reaparece algumas vezes e não interfere na partida. Os cabos da bandeira acompanham a inclinação do mastro, com duas amarrações e uma ponteira de bronze. A pausa congela o cenário e a opção de reduzir movimento do sistema mantém o fundo da luta estático.
 
 ![O navio aparece antes da chegada do chefe](previas/imagens/computador/naufragio.png)
 
@@ -122,7 +122,9 @@ Para pausar, pressione **P**, **Esc**, o botão de pausa ou abra as [configuraç
 
 Ao entrar na **Maré de Diamante**, a música dá lugar ao som da gruta. A água corre ao fundo e as gotas e pinças ecoam entre as paredes. A tecla **M** também controla o som ali. Ao voltar para a primeira fase, o eco se dissipa.
 
-O menu toca **Enseada**, um tema original em Web Audio com sinos, teclado e baixo a 96 batidas por minuto. O ciclo de 40 segundos continua ao abrir **Como jogar**. Se o navegador aguardar um gesto, clique em **Ouvir música** ou aperte **M**. O som fica salvo conforme sua última escolha.
+O menu toca **Enseada**, um tema original em Web Audio com sinos, teclado e baixo a 96 batidas por minuto. O ciclo de 40 segundos continua ao abrir **Como jogar**. O jogo pede a reprodução automática ao abrir. Se o navegador exigir interação, use **Mergulhar**, **Pular** ou o botão de orientação. O mesmo gesto libera o áudio. O volume e o modo mudo respeitam a última escolha do jogador.
+
+A trilha, os efeitos e a gruta usam a [mesma saída de áudio](interface/audio.js). Ela reforça os sons mais baixos e suaviza os picos quando um golpe se mistura à música. A barra de volume controla o resultado final.
 
 Ao selecionar **Jogar**, o volume de Enseada diminui e começa a trilha da partida. **Correnteza** toca no primeiro minuto a 128 batidas por minuto. No segundo, **Abismo** entra a 144 batidas por minuto. A música para na pausa e continua do mesmo ponto. O botão de som também controla o rugido e os efeitos da cauda.
 
@@ -136,7 +138,7 @@ Para experimentar um escudo mais fácil de carregar, troque `moedasPorEscudo: 5`
 | --- | --- |
 | `index.html` | Entrada principal do jogo, menu de fases, controles e catálogo |
 | `jogar.py`, `dados/` | Iniciador do Windows e progresso salvo na pasta do jogo |
-| `interface/` | Orientação, tela cheia, analógico e gerenciamento de progresso |
+| `interface/` | Orientação, tela cheia, saída de áudio, analógico e gerenciamento de progresso |
 | `distribuicao/` | HTML portátil gerado a partir das duas fases |
 | `fase-1/jogo.js`, `fase-1/regras.js` | Partida, controles, placar e regras de Maré de Ouro |
 | `fase-1/relogio.js` | Atualização do jogo em primeiro e segundo plano |

@@ -35,16 +35,15 @@ def gravar(gruta=False):
           if (!tema || !eventos.some(([tipo]) => tipo === 'imersao')) throw Error('Sem mergulho');
           const fim = eventos.at(-1)[1] + 1.4;
           const ctx = new OfflineAudioContext(2,Math.ceil(32000*fim),32000);
-          const trilha = ctx.createGain();
-          trilha.connect(ctx.destination);
+          const saida = SaidaAudio.criar(ctx);
           const mistura = ctx.createGain();
-          mistura.connect(trilha);
+          mistura.connect(saida.entrada);
           tocarTema(ctx,tema,0,true,mistura);
           for (const [tipo,t] of eventos) {
             if (tipo === 'onda') SonsAbertura.abrirEspaco(mistura,t);
-            tocar(ctx,tipo,t);
+            tocar(ctx,tipo,t,saida.entrada);
           }
-          await exportar(ctx,trilha,fim,eventos);
+          await exportar(ctx,saida,fim,eventos);
         });
         gravador.observe(menu,{attributes:true,attributeFilter:['hidden']});
       });
@@ -52,27 +51,38 @@ def gravar(gruta=False):
     """
     if gruta:
         controle = """
+        <script defer src="interface/audio.js"></script>
         <script defer src="fase-2/ambiente.js"></script>
         <script>
           window.addEventListener('DOMContentLoaded', async () => {
             const fim = 14;
             const ctx = new OfflineAudioContext(2,32000*fim,32000);
-            const trilha = ctx.createGain();
-            trilha.connect(ctx.destination);
-            AmbienteGruta.tocar(ctx,trilha);
-            await exportar(ctx,trilha,fim,['Gruta',fim]);
+            const saida = SaidaAudio.criar(ctx);
+            AmbienteGruta.tocar(ctx,saida.entrada);
+            await exportar(ctx,saida,fim,['Gruta',fim]);
           });
         </script>
         """
     controle += """
     <script>
-        window.addEventListener('unhandledrejection', e => document.body.textContent=String(e.reason));
-        window.addEventListener('error', e => document.body.textContent=e.message);
-        async function exportar(ctx,trilha,fim,eventos) {
-          trilha.gain.setValueAtTime(1,fim-.6);
-          trilha.gain.linearRampToValueAtTime(0,fim);
+        // A animação continua consultando os botões durante a exportação.
+        // Guarde o resultado em um elemento separado para preservar o menu.
+        const registro = document.createElement('output');
+        registro.id = 'gravacao';
+        registro.hidden = true;
+        document.addEventListener('DOMContentLoaded', () => document.body.append(registro));
+        let falha;
+        function avisar(erro) {
+          falha ??= String(erro);
+          registro.textContent = falha;
+        }
+        window.addEventListener('unhandledrejection', e => avisar(e.reason));
+        window.addEventListener('error', e => avisar(e.message));
+        async function exportar(ctx,saida,fim,eventos) {
+          saida.nivel.setValueAtTime(1,fim-.6);
+          saida.nivel.linearRampToValueAtTime(0,fim);
           // Com tempo virtual o navegador pode terminar antes do processamento de áudio.
-          const espera = setInterval(() => { document.body.textContent='Renderizando '+ctx.currentTime; }, 4);
+          const espera = setInterval(() => { registro.textContent = falha ?? ('Renderizando '+ctx.currentTime); }, 4);
           const faixa = await ctx.startRendering().finally(() => clearInterval(espera));
           const l = faixa.getChannelData(0), r = faixa.getChannelData(1);
           const amostras = new Int16Array(2*l.length);
@@ -85,7 +95,7 @@ def gravar(gruta=False):
           let texto = '';
           for (let i=0;i<bytes.length;i+=8192)
             texto+=String.fromCharCode(...bytes.subarray(i,i+8192));
-          document.body.textContent = 'PCM=' + btoa(texto) + ';' + JSON.stringify(eventos);
+          registro.textContent = falha ?? ('PCM=' + btoa(texto) + ';' + JSON.stringify(eventos));
         }
     </script>
     """
@@ -104,12 +114,13 @@ def gravar(gruta=False):
         ],capture_output=True,creationflags=OCULTO,timeout=60,check=True)
     trecho = re.search(rb'>PCM=([a-zA-Z0-9+/=]+);([^<]+)<', resultado.stdout)
     if not trecho:
-        motivo = resultado.stdout.decode('utf8',errors='replace').split('<body>')[-1][:180]
+        motivo = resultado.stdout.decode('utf8',errors='replace').split('id="gravacao"')[-1][:180]
         raise RuntimeError(f'O navegador não entregou a gravação. {motivo}')
     dados = base64.b64decode(trecho[1], validate=True)
     print(trecho[2].decode())
     nome = 'eco-da-gruta.wav' if gruta else 'agua-do-mergulho.wav'
     destino = RAIZ / 'previas/gravacoes' / nome
+    destino.parent.mkdir(parents=True, exist_ok=True)
     with wave.open(str(destino),'wb') as arquivo:
         arquivo.setparams((2,2,32000,0,'NONE','not compressed'))
         arquivo.writeframes(dados)

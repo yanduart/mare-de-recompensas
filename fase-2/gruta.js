@@ -216,19 +216,23 @@
   // No jogo o áudio usa a mesma saída do menu. A página avulsa é independente.
   const ouvir = document.getElementById('ouvir');
   if (window.parent === window && window.AudioContext) {
-    let audio, parar;
+    let audio, saida, parar;
     function atualizarSom() {
       ouvir.textContent = audio?.state === 'running' && parar ? 'Silenciar' : 'Ouvir';
     }
     function ligarSom() {
       if (!audio) {
         audio = new AudioContext();
+        saida = SaidaAudio.criar(audio);
         audio.addEventListener('statechange',atualizarSom);
       }
-      if (audio.state === 'suspended') audio.resume().catch(atualizarSom);
-      parar ??= AmbienteGruta.tocar(audio,audio.destination,performance.now()/1000);
+      SaidaAudio.retomar(audio, atualizarSom);
+      parar ??= AmbienteGruta.tocar(audio,saida.entrada,performance.now()/1000);
       atualizarSom();
     }
+    SaidaAudio.escutar(e => {
+      if (parar && e?.target !== ouvir) SaidaAudio.retomar(audio, atualizarSom);
+    });
     ouvir.hidden = false;
     ouvir.onclick = () => {
       if (!parar || audio.state !== 'running') return ligarSom();

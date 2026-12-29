@@ -66,6 +66,30 @@ async function conferirBloqueio() {
 // Os gestos devem atingir o quadro já pintado, inclusive em máquinas lentas.
 const pintar = () => avaliar(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true)))));
 
+// Teste o ganho e o limitador sem depender da placa de som da máquina.
+async function conferirVolume() {
+  const niveis = await avaliar(async () => {
+    const ctx = new OfflineAudioContext(1,4096,32000);
+    const saida = SaidaAudio.criar(ctx);
+    const fonte = ctx.createBufferSource();
+    fonte.buffer = ctx.createBuffer(1,ctx.length,ctx.sampleRate);
+    const sinal = fonte.buffer.getChannelData(0);
+    sinal.fill(.1);
+    sinal.fill(1,1024,2048);
+    sinal.fill(-1,2048,2560);
+    saida.nivel.setValueAtTime(.5,3072/ctx.sampleRate);
+    saida.nivel.setValueAtTime(0,3584/ctx.sampleRate);
+    fonte.connect(saida.entrada);
+    fonte.start();
+    const onda = (await ctx.startRendering()).getChannelData(0);
+    return [onda[512],onda[1536],onda[2304],onda[3328],onda[3840]];
+  });
+  const [baixo,pico,vale,metade,mudo] = niveis;
+  assert(baixo>.25 && baixo<.4,'O áudio baixo não foi reforçado');
+  assert(pico>.85 && pico<1 && Math.abs(pico+vale)<.001,'Picos fora do limite');
+  assert(Math.abs(metade-baixo/2)<.001 && mudo===0,'Volume ou modo mudo incorreto');
+}
+
 // O Chrome bloqueia window.close() nas abas comuns que já navegaram.
 // Exercite a confirmação com toque e mouse e confira o destino real.
 async function clicar(id, celular) {
@@ -276,6 +300,7 @@ try {
     }
     await avaliar(()=>document.getElementById('voltar').click());
   }
+  await conferirVolume();
   await conferirSaida(tamanho);
 } catch (erro) {
   console.error('Falha no teste de telas • '+erro.message);
@@ -300,7 +325,7 @@ def testar_telas():
             input=ROTEIRO.encode("utf-8"), cwd=RAIZ, creationflags=OCULTO, timeout=90)
         if processo.returncode:
             raise SystemExit(processo.returncode)
-    print("Toque, rotação, controles e saída pelo menu no celular e computador OK.")
+    print("Toque, rotação, controles, volume e saída pelo menu no celular e computador OK.")
 
 
 if __name__ == "__main__":

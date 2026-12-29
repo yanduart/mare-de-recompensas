@@ -49,7 +49,48 @@ const Naufragio = (() => {
     c.fillRect(1,-4,5,5);
     c.fillRect(-1,1,2,3);
     for (let x = -3; x <= 3; x+=3) c.fillRect(x,6,1,3);
-    return pano;
+    return { pano, onda:tela(pano.width,topo+32) };
+  }
+
+  // Os estais sustentam o topo inclinado do mastro. A bandeira se prende
+  // às duas voltas da adriça e ondula livremente à esquerda.
+  function criarMastro(tela) {
+    const mastro = tela(128,topo+58);
+    const c = mastro.getContext('2d');
+    c.translate(-43,topo+6);
+    c.lineWidth = 1;
+    c.strokeStyle = '#211736';
+    c.stroke(new Path2D('M45 48Q82 24 101 -15Q122 10 166 21M104 13Q126 28 158 23'));
+    c.strokeStyle = '#493455';
+    c.stroke(new Path2D('M103 -15Q110 18 111 38M105 -15Q114 14 113 38'));
+
+    // A inclinação continua a madeira do mastro principal por baixo das velas.
+    c.transform(1,0,.15,1,-2,0);
+    const bloco = (cor,x,y,w,h) => {
+      c.fillStyle = cor;
+      c.fillRect(x,y,w,h);
+    };
+    bloco(sombra,103,-19,4,37);
+    bloco('#66405a',104,-18,2,34);
+    bloco('#a16157',104,-11,1,22);
+    bloco('#e39b6d',104,-10,1,6);
+    bloco('#cb805c',104,3,1,6);
+    for (const y of [-16,12]) {
+      bloco(sombra,101,y-1,7,5);
+      bloco('#8b4b47',102,y,5,3);
+      bloco('#e29454',102,y,5,1);
+      bloco('#ffc87c',102,y+1,2,1);
+      bloco('#c17045',104,y+2,3,1);
+    }
+    // Terminal de bronze e reflexo do sol na aresta.
+    bloco(sombra,103,-25,4,7);
+    bloco(sombra,101,-23,8,4);
+    bloco('#b05b46',102,-22,6,3);
+    bloco('#ed9e4e',103,-23,4,3);
+    bloco('#ffdc86',104,-24,2,4);
+    bloco('#fff0b0',103,-22,2,1);
+    bloco('#855057',104,-18,2,1);
+    return mastro;
   }
 
   function criar(tela) {
@@ -241,7 +282,7 @@ const Naufragio = (() => {
       forma(i%2 ? '#101731' : '#17193a',[[x-a,y+13],[x-a*.6,y],[x,y-3],[x+a,y+1],[x+a*2,229+i%5*10],[x-18,310+i%5*14]]);
       linha('#285976',1,[x-a*.6,y],[x,y-3],[x+a*.6,y]);
     }
-    return { navio, vidros, bandeira: criarBandeira(tela), camada: tela(largura, navio.height+topo) };
+    return { navio, vidros, mastro: criarMastro(tela), bandeira: criarBandeira(tela), camada: tela(largura, navio.height+topo) };
   }
 
   function suave(x) {
@@ -289,29 +330,31 @@ const Naufragio = (() => {
     c.restore();
   }
 
-  function corrente(m,pano,t) {
-    m.fillStyle = sombra;
-    m.fillRect(102,-19,6,34);
-    m.fillStyle = '#95718b';
-    m.fillRect(103,-18,2,33);
-    m.fillStyle = '#d09b72';
-    m.fillRect(101,-20,8,3);
-    m.fillRect(101,13,8,2);
-    // A onda parte do mastro e se propaga até a ponta rasgada.
-    m.imageSmoothingEnabled = false;
+  function corrente(m,{pano,onda},t) {
+    // Pinte as tiras lado a lado antes de inclinar o pano inteiro. Assim
+    // a inclinação não abre frestas transparentes no bordado da caveira.
+    const tecido = onda.getContext('2d');
+    tecido.clearRect(0,0,onda.width,onda.height);
+    tecido.imageSmoothingEnabled = false;
     for (let i = 0; i < pano.width; i++) {
       const u = i/pano.width, fase = i*.107-t*3.6;
       const y = round(-16 + u*(5 + 8*sin(fase) + 2*sin(2*fase-.7)));
       const h = round(31 + 3*u*sin(fase+1.4));
-      m.drawImage(pano,pano.width-1-i,0,1,pano.height,102-i,y,1,h);
+      const x = pano.width-1-i;
+      tecido.drawImage(pano,x,0,1,pano.height,x,y+topo,1,h);
     }
-    m.save();
-    m.globalCompositeOperation = 'source-atop';
+    tecido.save();
+    tecido.globalCompositeOperation = 'source-atop';
+    tecido.fillStyle = '#1b103a';
     for (let i = 0; i < pano.width; i++) {
-      m.globalAlpha = .18+.17*sin(i*.107-t*3.6+1);
-      m.fillStyle = '#1b103a';
-      m.fillRect(102-i,-topo,1,topo+32);
+      tecido.globalAlpha = .18+.17*sin(i*.107-t*3.6+1);
+      tecido.fillRect(pano.width-1-i,0,1,onda.height);
     }
+    tecido.restore();
+    m.save();
+    m.imageSmoothingEnabled = false;
+    m.transform(1,0,.15,1,-1,6);
+    m.drawImage(onda,27,-topo);
     m.restore();
     // O reflexo percorre o tecido e a madeira, sem iluminar a água no entorno.
     m.save();
@@ -430,6 +473,7 @@ const Naufragio = (() => {
     m.save();
     m.translate(0,topo);
     m.drawImage(imagem.navio,0,0);
+    m.drawImage(imagem.mastro,44,-topo);
     corrente(m,imagem.bandeira,t);
     cabine(m,imagem.vidros,t,idade);
     m.restore();

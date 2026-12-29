@@ -253,7 +253,8 @@ const Trilha = (() => {
     fonte.loop = true;
     fonte.connect(ganho).connect(destino);
     ganho.gain.setValueAtTime(0, contexto.currentTime);
-    ganho.gain.linearRampToValueAtTime(menu ? 0.72 : 0.82, contexto.currentTime + (menu ? 0.4 : 0.05));
+    // O tema do menu tem menos energia que os temas da partida.
+    ganho.gain.linearRampToValueAtTime(menu ? 1.44 : 1.23, contexto.currentTime + (menu ? 0.4 : 0.05));
     fonte.start(0, posicao % faixa.duration);
     return () => {
       const agora = contexto.currentTime;

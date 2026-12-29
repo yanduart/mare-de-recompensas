@@ -41,7 +41,7 @@
     ({recorde, vitoriasLeviata:vitorias, som, volume} = dados);
     $('melhor').textContent = recorde;
     $('totalRecompensas').textContent = vitorias ? '1/1' : '0/1';
-    if (volumeGeral) volumeGeral.gain.value = som ? volume/100 : 0;
+    if (volumeGeral) volumeGeral.nivel.setTargetAtTime(som ? volume/100 : 0, audio.currentTime, .012);
     sincronizarMusica();
   });
   Analogico.iniciar();
@@ -66,8 +66,7 @@
 
   function atualizarBotaoSom() {
     const botao = $('som');
-    const pendente = som && noMenu() &&
-      Boolean(faixaMenu) && audio?.state === 'suspended';
+    const pendente = som && noMenu() && Boolean(faixaMenu) && audio?.state !== 'running';
     botao.classList.toggle('pendente', pendente);
     botao.setAttribute('aria-pressed', som && !pendente);
     const rotulo = pendente ? 'Ouvir música' : 'Música e efeitos';
@@ -87,22 +86,21 @@
   function prepararAudio() {
     if (audio || !window.AudioContext) return;
     audio = new AudioContext();
-    volumeGeral = audio.createGain();
-    volumeGeral.gain.value = som ? volume/100 : 0;
-    volumeGeral.connect(audio.destination);
+    volumeGeral = SaidaAudio.criar(audio, som ? volume/100 : 0);
     volumeTrilha = audio.createGain();
-    volumeTrilha.connect(volumeGeral);
+    volumeTrilha.connect(volumeGeral.entrada);
     audio.addEventListener('statechange', atualizarBotaoSom);
   }
 
   function ativarAudio() {
     prepararAudio();
-    if (audio?.state === 'suspended') audio.resume().catch(atualizarBotaoSom);
+    SaidaAudio.retomar(audio, atualizarBotaoSom);
   }
 
   function sincronizarMusica() {
     const menu = noMenu() || (estado === 'abertura' && !$('jogo').classList.contains('preparando'));
-    const tema = !som || !window.AudioContext || Tela.bloqueada() ? null : outraFase.open ? AmbienteGruta :
+    const pausado = Tela.bloqueada() && (!menu || outraFase.open);
+    const tema = !som || !window.AudioContext || pausado ? null : outraFase.open ? AmbienteGruta :
       menu ? faixaMenu : estado === 'jogando' ? faixa : null;
     // O diálogo de ajuda pertence ao menu. Abrir e fechar preserva o compasso.
     if (tema !== tocando) {
@@ -112,7 +110,7 @@
       if (tema) {
         ativarAudio();
         pararTrilha = tema === AmbienteGruta
-          ? AmbienteGruta.tocar(audio, volumeGeral, (performance.now()-inicioGruta)/1000)
+          ? AmbienteGruta.tocar(audio, volumeGeral.entrada, (performance.now()-inicioGruta)/1000)
           : Trilha.tocar(audio, tema, menu ? 0 : cfg.segundos - jogo.tempo, menu, volumeTrilha);
       }
     }
@@ -140,15 +138,11 @@
     sincronizarMusica();
   }
 
-  // A abertura pode terminar sozinha. Alguns navegadores aguardam um gesto
-  // para liberar o áudio, inclusive quando o jogador usa Pular ou Esc.
-  function liberarSom(e) {
-    if (!som || !window.AudioContext || audio?.state === 'running') return;
-    if (e.target.closest?.('#som, #alternarSom') || e.key?.toLowerCase() === 'm') return;
-    if (estado === 'abertura' || noMenu()) ativarAudio();
-  }
-  window.addEventListener('click', liberarSom, true);
-  window.addEventListener('keydown', liberarSom, true);
+  SaidaAudio.escutar(e => {
+    if (!som || estado === 'saiu' || !window.AudioContext || audio?.state === 'running') return;
+    if (e?.target?.closest?.('#som, #alternarSom') || e?.key?.toLowerCase() === 'm') return;
+    ativarAudio();
+  });
 
   function somAbertura(tipo) {
     if (tipo === 'parar') {
@@ -163,7 +157,7 @@
     if (audio.state !== 'running') return false;
     const inicio = audio.currentTime;
     if (tipo === 'onda') SonsAbertura.abrirEspaco(volumeTrilha, inicio);
-    SonsAbertura.tocar(audio, tipo, inicio, volumeGeral);
+    SonsAbertura.tocar(audio, tipo, inicio, volumeGeral.entrada);
     return true;
   }
 
@@ -172,7 +166,7 @@
     if (!som || !window.AudioContext) return;
     ativarAudio();
     if (['rugido', 'preparo', 'cauda', 'mergulho', 'vitoria'].includes(tipo)) {
-      SonsChefe.tocar(audio, tipo, volumeGeral);
+      SonsChefe.tocar(audio, tipo, volumeGeral.entrada);
       return;
     }
     const [inicio, fim, duracao] = {
@@ -188,7 +182,7 @@
     ganho.gain.setValueAtTime(0.001, agora);
     ganho.gain.linearRampToValueAtTime(0.085, agora + 0.012);
     ganho.gain.exponentialRampToValueAtTime(0.001, agora + duracao);
-    onda.connect(ganho).connect(volumeGeral);
+    onda.connect(ganho).connect(volumeGeral.entrada);
     onda.start(agora);
     onda.stop(agora + duracao);
   }
@@ -519,7 +513,7 @@
       volume = nivel;
       ativarAudio();
     }
-    if (volumeGeral) volumeGeral.gain.setTargetAtTime(nivel/100, audio.currentTime, .012);
+    if (volumeGeral) volumeGeral.nivel.setTargetAtTime(nivel/100, audio.currentTime, .012);
     if (!som) {
       SonsAbertura.parar();
       SonsChefe.parar();
@@ -848,10 +842,9 @@
 
   window.addEventListener('resize', ajustar);
   ajustar();
-  // Abrir a saída de áudio pode demorar. O gesto de mergulhar só precisa
-  // retomar o contexto se o navegador aguardar interação.
+  // Peça a reprodução já na tela preta, sem atrasar a abertura.
   if (som) {
-    try { prepararAudio(); }
+    try { ativarAudio(); }
     catch (erro) { console.warn('O áudio ainda não está disponível.', erro); }
   }
   Abertura.iniciar(ctx, {
