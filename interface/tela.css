@@ -1,0 +1,30 @@
+html { overscroll-behavior:none; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+#girarTela {
+  width:min(86vw,360px);
+  max-height:92dvh;
+  color:#fff;
+  background:linear-gradient(#0c4b80,#071f48);
+  border:3px solid #66d7ff;
+  border-radius:18px;
+  box-shadow:0 7px #041533, inset 0 3px #91e9ff40;
+  padding:22px;
+  text-align:center;
+  font:bold 16px 'Trebuchet MS',Arial,sans-serif;
+}
+#girarTela::backdrop { background:#00122cc9; }
+#girarTela svg { display:block; margin:auto; }
+#girarTela h2 { color:#ffe36e; font-size:25px; margin:12px 0; }
+#girarTela p { margin:0 auto 16px; max-width:26ch; line-height:1.4; }
+#girarTela button {
+  font:inherit;
+  cursor:pointer;
+  width:100%;
+  min-height:46px;
+  border:0;
+  border-radius:9px;
+  touch-action:manipulation;
+}
+#horizontal { background:#ffda43; color:#432716; box-shadow:inset 0 -4px #ec8a15; }
+#horizontal[hidden] { display:none; }
+#vertical { color:#beefff; background:transparent; margin-top:5px; }
+#girarTela button:focus-visible { outline:3px solid #fff; outline-offset:3px; }

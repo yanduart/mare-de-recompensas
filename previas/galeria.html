@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prévias • Maré de Recompensas</title>
+<link rel="icon" href="../icones/mare.ico">
+<style>
+* { box-sizing: border-box }
+:root { color-scheme: dark; --sol: #ffda55; --borda: #284566; --ceu: #a7c4e1 }
+body {
+  margin: 0; background: radial-gradient(ellipse at 12% 7%, #102e50, transparent 62%), #061322;
+  min-height: 100vh; color: #f2f8ff; font: 16px 'Segoe UI', Arial, sans-serif;
+}
+main { width: min(94%, 1280px, max(750px, calc((100vh - 280px)*2.2))); margin: auto; padding: 16px 0 }
+header, .titulo, .controles, figcaption, a, button { display: flex; align-items: center }
+header { gap: 12px; font-size: 18px; font-weight: 700 }
+header img { width: 36px; image-rendering: pixelated }
+header span { border-left: 1px solid var(--borda); padding-left: 14px; color: var(--ceu); font: 15px 'Segoe UI', sans-serif }
+.titulo, figcaption { justify-content: space-between }
+.titulo { margin: 12px 0 6px }
+h1 { margin: 0; font-size: clamp(24px, 3vw, 38px); letter-spacing: -1px }
+.controles { gap: 8px }
+button, a { color: inherit; border: none; cursor: pointer; background: none; font: inherit }
+button:focus-visible, a:focus-visible { outline: 3px solid #65eeff; outline-offset: 3px }
+button:hover { background: #193b5a }
+.controles button { border: 1px solid var(--borda); border-radius: 10px; padding: 9px }
+output { margin-right: 6px; font: bold 14px Consolas, monospace; color: var(--ceu) }
+svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 2; fill: none }
+.fotos { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px }
+figure { margin: 0; min-width: 0 }
+figure img { display: block; width: 100%; border-radius: 10px; box-shadow: 0 0 0 1px #365170 }
+figcaption { margin: 0 0 10px; font-weight: 600; font-size: 14px; gap: 2px }
+small { margin-left: 8px; color: var(--ceu); font-weight: 400; white-space: nowrap }
+a { gap: 5px; font-size: 13px; color: #71e5ec; text-decoration: none; padding: 4px 2px }
+a:hover { color: white; text-decoration: underline }
+a svg { width: 15px; height: 15px }
+nav { margin-top: 16px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px }
+nav button {
+  min-width: 0; display: block; border-radius: 9px; text-align: left;
+  border: 2px solid transparent; padding: 4px; color: var(--ceu); background: #10253d;
+}
+nav img { display: block; width: 100%; aspect-ratio: 16/9; border-radius: 4px; object-fit: cover }
+nav span { display: block; font-weight: 600; font-size: clamp(12px,1.06vw,15px); margin: 6px 2px 3px }
+nav [aria-current="true"] { color: var(--sol); border-color: var(--sol); background: #21334a }
+@media (max-width: 960px), (max-height: 750px) { small { display: none } nav { gap: 5px } }
+@media (max-width: 740px) {
+  main { padding: 15px 0; width: 93% }
+  header { font-size: 16px; gap: 8px }
+  header span { font-size: 13px; padding-left: 8px }
+  .titulo { margin-top: 15px }
+  .fotos { grid-template-columns: 1fr; gap: 14px }
+  nav { margin: 12px 0; grid-template-columns: repeat(4,1fr) }
+  nav button { text-align: center; padding: 7px 0 }
+  nav img { display: none }
+  nav span { margin: 0; font-size: clamp(10px,3vw,14px) }
+  main { display: flex; flex-direction: column }
+  .fotos { order: 1 }
+  .controles { gap: 5px }
+  .controles button { padding: 6px }
+  output { font-size: 12px }
+  small { display:inline; margin-left: 4px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header><img src="../icones/mare-180.png" alt="">Maré de Recompensas <span>Prévias</span></header>
+  <div class="titulo">
+    <h1 aria-live="polite"></h1>
+    <div class="controles">
+      <a href="viagem.html">▶ Assistir</a>
+      <output></output>
+      <button id="anterior" aria-label="Cena anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="proxima" aria-label="Próxima cena"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <div class="fotos">
+    <figure id="computador">
+      <figcaption><div>Computador <small>1280 × 720</small></div>
+        <a download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>PNG</a>
+      </figcaption>
+      <img width="1280" height="720" style="height:auto" alt="">
+    </figure>
+    <figure id="celular">
+      <figcaption><div>Celular <small>844 × 390</small></div>
+        <a download><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>PNG</a>
+      </figcaption>
+      <img width="844" height="390" style="height:auto" alt="">
+    </figure>
+  </div>
+  <nav aria-label="Escolha uma cena"></nav>
+</main>
+<script src="cenas.js"></script>
+<script>
+const cenas = listaCenas.map(([nome,titulo])=>({nome,titulo,
+  computador:'imagens/computador/'+nome+'.png', celular:'imagens/celular/'+nome+'.png'}));
+const nav = document.querySelector('nav');
+let atual = 0;
+function mostrar(indice) {
+  atual = (indice + cenas.length) % cenas.length;
+  const cena = cenas[atual];
+  document.querySelector('h1').textContent = cena.titulo;
+  document.querySelector('output').textContent = String(atual+1).padStart(2,'0') + ' / ' + String(cenas.length).padStart(2,'0');
+  for (const quadro of document.querySelectorAll('figure')) {
+    const img = quadro.querySelector('img'), link = quadro.querySelector('a');
+    img.src = link.href = cena[quadro.id];
+    img.alt = cena.titulo + ' no ' + quadro.id;
+    link.setAttribute('aria-label', 'Baixar ' + img.alt);
+    link.download = cena.nome + '-' + quadro.id + '.png';
+  }
+  [...nav.children].forEach((item, i) => item.setAttribute('aria-current', i === atual));
+}
+cenas.forEach((cena, i) => {
+  const botao = document.createElement('button');
+  const miniatura = new Image();
+  miniatura.src = cena.computador;
+  miniatura.alt = '';
+  const texto = document.createElement('span');
+  texto.textContent = cena.titulo;
+  botao.append(miniatura, texto);
+  botao.onclick = () => mostrar(i);
+  nav.append(botao);
+});
+document.getElementById('anterior').onclick = () => mostrar(atual-1);
+document.getElementById('proxima').onclick = () => mostrar(atual+1);
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === 'ArrowLeft') mostrar(atual-1);
+  if (e.key === 'ArrowRight') mostrar(atual+1);
+});
+mostrar(Math.max(0, cenas.findIndex(cena => '#'+cena.nome === location.hash)));
+</script>
+</body>
+</html>

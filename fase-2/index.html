@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040923">
+  <title>Maré de Diamante · Fase 2 · Maré de Recompensas</title>
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="../interface/tela.css">
+  <script defer src="../interface/tela.js"></script>
+  <script defer src="ambiente.js"></script>
+  <script defer src="vulto.js"></script>
+  <script defer src="gruta.js"></script>
+</head>
+<body>
+  <canvas id="gruta" aria-hidden="true"></canvas>
+  <button id="ouvir" hidden title="Som da gruta (M)">Ouvir</button>
+  <a id="voltar" href="../index.html#menu" aria-label="Voltar à Maré de Ouro">
+    <svg viewBox="0 0 12 18" aria-hidden="true"><path fill="currentColor" d="M0 7h2V5h2V3h2V1h5v4H9v2H7v4h2v2h2v4H6v-2H4v-2H2v-2H0z"/></svg>
+    Maré de Ouro
+  </a>
+  <main>
+    <div class="numero">FASE 2</div>
+    <h1>Maré de <span>Diamante</span>
+      <svg viewBox="0 0 58 11" aria-hidden="true">
+        <defs>
+          <linearGradient id="gelo" x2="0" y2="1">
+            <stop stop-color="white"/>
+            <stop offset=".38" stop-color="#c1fcff"/>
+            <stop offset=".39" stop-color="#85edff"/>
+            <stop offset=".72" stop-color="#46cbff"/>
+            <stop offset=".73" stop-color="#25a5f4"/>
+            <stop offset="1" stop-color="#6edfff"/>
+          </linearGradient>
+          <path id="letras" fill-rule="evenodd" d="M2 1h5v1h1v5H7v1H2zM4 2v5h2V2z
+            M9 1h4v1h-1v5h1v1H9V7h1V2H9z
+            M14 2h1V1h4v1h1v6h-2V6h-2v2h-2zM16 2v3h2V2z
+            M21 1h2v1h1v1h1V2h1V1h2v7h-2V4h-1v2h-1V4h-1v4h-2z
+            M29 2h1V1h4v1h1v6h-2V6h-2v2h-2zM31 2v3h2V2z
+            M36 1h2v1h1v1h1v1h1V1h2v7h-2V7h-1V6h-1V5h-1v3h-2z
+            M44 1h6v2h-2v5h-2V3h-2zM51 1h5v2h-3v1h2v1h-2v1h3v2h-5z"/>
+        </defs>
+        <use href="#letras" stroke="#020822" stroke-width="1.4" y="1"/>
+        <use href="#letras" fill="#1857b1" stroke="#020822" stroke-width=".7" y="1"/>
+        <use href="#letras" fill="url(#gelo)" stroke="#041338" stroke-width=".8" paint-order="stroke"/>
+      </svg>
+    </h1>
+    <svg id="selo" viewBox="0 0 104 88" aria-hidden="true">
+      <!-- Diamante lapidado, com reflexos frios na coroa e no pavilhão. -->
+      <path stroke="#020724" stroke-width="5" fill="#a8faff" d="M5 29L26 6H78L99 29L52 82Z"/>
+      <path fill="#2782ec" d="M5 29L26 6H78L99 29L52 82Z"/>
+      <path fill="#8bfaff" d="M5 29L26 6H78L99 29Z"/>
+      <path fill="#298bfb" d="M7 29L26 8L33 29ZM52 8L71 29H33Z"/>
+      <path fill="#1551bd" d="M71 29L78 8L97 29Z"/>
+      <path fill="#e1ffff" d="M7 29L26 8L19 24ZM26 8H52L33 29Z"/>
+      <path fill="#53cfff" d="M54 8H78L71 29Z"/>
+      <path fill="#114caf" d="M7 29H97L52 80Z"/>
+      <path fill="#2f9aff" d="M8 30H33L52 79Z"/>
+      <path fill="#1b6de1" d="M33 30H71L52 80Z"/>
+      <path fill="#71e5ff" d="M13 30H21L49 74ZM33 30H46L52 77Z"/>
+      <path fill="#27bdff" d="M71 30H93L56 73Z"/>
+      <path fill="#72efff" d="M82 30H95L60 67Z"/>
+      <path fill="#efffff" d="M26 6H78V8H26ZM6 28H98V30H6Z"/>
+      <!-- Cadeado de latão com haste de aço. -->
+      <path fill="#6886b4" stroke="#07102e" stroke-width="4" d="M37 44V27H40V23H45V20H59V23H64V27H67V44H59V30H56V28H48V30H45V44Z"/>
+      <path fill="#ddfcff" d="M37 37V27H40V23H45V20H59V23H64V27H61V25H43V28H41V37Z"/>
+      <path fill="#07102e" d="M27 40H30V37H74V40H77V68H74V71H30V68H27Z"/>
+      <path fill="#a4451c" d="M30 42H33V40H71V42H74V65H71V68H33V65H30Z"/>
+      <path fill="#ffad13" d="M30 42H33V40H71V42H74V62H71V65H33V62H30Z"/>
+      <path fill="#ffdf38" d="M31 42H72V51H31ZM31 51H42V62H31ZM64 51H70V62H64Z"/>
+      <path fill="#fff3a2" d="M33 40H71V43H33ZM30 43H33V60H30ZM36 44H40V46H36Z"/>
+      <path fill="#ffe16a" d="M45 51H59V58H57V63H47V58H45Z"/>
+      <path fill="#301536" d="M45 49H47V47H57V49H59V55H56V61H48V55H45Z"/>
+      <path fill="#602740" d="M49 49H55V51H49Z"/>
+      <path fill="#b15a1a" d="M34 58H37V61H34ZM67 58H70V61H67ZM67 45H70V48H67Z"/>
+      <path class="brilho" fill="white" d="M24 1H26V7H28V9H34V11H28V13H26V19H24V13H22V11H16V9H22V7H24Z"/>
+      <path class="brilho" fill="#c4ffff" d="M88 29H90V33H94V35H90V39H88V35H84V33H88Z"/>
+    </svg>
+    <p class="estado">Bloqueada</p>
+    <p class="aviso">Em desenvolvimento</p>
+  </main>
+</body>
+</html>

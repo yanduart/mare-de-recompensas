@@ -1,0 +1,25 @@
+# Dados de cada jogador e atalhos deste computador
+/dados/
+progresso*.json
+.progresso.lock
+*.lnk
+
+# Arquivos gerados localmente
+/distribuicao/
+/previas/gravacoes/
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+
+# Preferências locais e credenciais
+.vscode/
+.idea/
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+Thumbs.db
+Desktop.ini
+.DS_Store
