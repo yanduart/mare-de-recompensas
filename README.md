@@ -1,32 +1,31 @@
 <p align="center">
   <a href="https://yanduart.github.io/mare-de-recompensas/">
-    <img src="./logo.png" width="380" alt="Maré de Recompensas">
+    <img width="100%" src="apresentacao/capa.png" alt="Maré de Recompensas — jogar agora no navegador">
   </a>
 </p>
 
-<p align="center">
-  Você consegue sobreviver a <strong>dois minutos</strong> na Maré de Ouro?<br>
-  Pilote o submarino, junte cinco moedas para ganhar um escudo e enfrente o Leviatã.
-</p>
+<table>
+  <tr>
+    <td width="65%">
+      <h3>⚓ Maré de Ouro</h3>
+      <p>Sobreviva por <strong>dois minutos</strong> e conquiste a cabeça do Leviatã. A cada cinco moedas, você ganha um escudo contra o próximo golpe.</p>
+      <p><strong>PC</strong> &nbsp; <kbd>WASD</kbd> ou setas<br>
+      <strong>Celular</strong> &nbsp; Vire a tela de lado e use o analógico.</p>
+      <a href="https://yanduart.github.io/mare-de-recompensas/"><strong>▶ Jogar no navegador</strong></a>
+    </td>
+    <td align="center" width="35%">
+      <a href="https://yanduart.github.io/mare-de-recompensas/">
+        <img src="apresentacao/qr-code.png" width="164" alt="QR Code para jogar no celular"><br>
+        <strong>Jogar no celular</strong>
+      </a>
+    </td>
+  </tr>
+</table>
 
-<h3 align="center"><a href="https://yanduart.github.io/mare-de-recompensas/">🎮 Jogar agora no navegador</a></h3>
+### Por trás do mergulho
 
-<p align="center">
-  <a href="https://yanduart.github.io/mare-de-recompensas/">
-    <img src="./QR-Code-Mare-de-Recompensas.png" width="164" height="164" alt="QR Code para jogar Maré de Recompensas">
-  </a><br>
-  Aponte a câmera do celular para o QR Code ou toque nele para jogar.
-</p>
+A luz do amanhecer, o balanço das algas e até o som das bolhas são gerados no navegador.
 
-<p align="center">
-  <strong>PC</strong> · Setas ou WASD &nbsp; 🪙 &nbsp; <strong>Celular</strong> · Vire a tela de lado e use o analógico
-</p>
+`HTML` `CSS` `JavaScript` `Canvas 2D` `WebGL 2` `Web Audio API` `Python` `Node.js`
 
-### 🛠️ Por trás do jogo
-
-- **HTML, CSS e JavaScript** para os menus e a jogabilidade.
-- **Canvas 2D e WebGL 2** para a pixel art e os efeitos de luz.
-- **Web Audio API** para a trilha sonora e os efeitos do oceano.
-- **Python e Node.js** para os testes e a geração da versão portátil.
-
-Criado por **Yan Duarte** com o apoio do **Codex**, a IA da OpenAI para programação e testes.
+Criado por **[Yan Duarte](https://github.com/yanduart)** com o apoio da IA **Codex da OpenAI** na programação e nos testes.
