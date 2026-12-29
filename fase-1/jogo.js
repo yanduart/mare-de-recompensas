@@ -8,6 +8,13 @@
   const particulas = [];
   const janela = $('janela');
   const confirmarSaida = $('confirmarSaida');
+  const siteOficial = location.hostname === 'yanduart.github.io' && window === window.top;
+  const projeto = 'https://github.com/yanduart/mare-de-recompensas';
+  let retornoAoProjeto;
+  if (siteOficial) {
+    $('avisoSaida').textContent = 'Seu progresso fica salvo. Se a aba não fechar nem voltar, abriremos a página do jogo no GitHub.';
+    $('despedida').textContent = 'Saindo do jogo…';
+  }
   let estado = 'abertura';
   let oceanoPronto = false;
   let jogo, alvo, audio, volumeGeral, volumeTrilha, ponteiro;
@@ -337,7 +344,12 @@
   };
 
   function mudar(novo) {
+    const reabrindo = estado === 'saiu';
     estado = novo;
+    if (reabrindo) {
+      clearTimeout(retornoAoProjeto);
+      Tela.definirEncerrado(false);
+    }
     Analogico.ativar(novo === 'jogando');
     if (novo === 'jogando') SonsAbertura.parar();
     else SonsChefe.parar();
@@ -478,12 +490,27 @@
       audio.close().catch(() => {});
       audio = volumeGeral = volumeTrilha = null;
     }
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    if (window === window.top) {
-      await Progresso.encerrar();
-      window.close();
+    Tela.definirEncerrado(true);
+    await Progresso.encerrar();
+    if (estado !== 'saiu' || window !== window.top) return;
+    // O atalho e as janelas abertas por script podem fechar. Em uma aba
+    // que já navegou, devolva o jogador à página de onde ele veio.
+    try {
+      if (window.opener || history.length <= 1) window.close();
+      if (!window.closed && history.length > 1) history.back();
+    } catch { /* Um navegador incorporado pode impedir as duas ações. */ }
+    // Algumas abas ignoram close() sem lançar erro. A saída alternativa
+    // vale só no site. O HTML portátil e o atalho continuam offline.
+    if (siteOficial && !window.closed) {
+      retornoAoProjeto = setTimeout(() => {
+        if (estado === 'saiu') location.replace(projeto);
+      }, 1200);
     }
   };
+  window.addEventListener('pagehide', () => clearTimeout(retornoAoProjeto));
+  window.addEventListener('pageshow', e => {
+    if (e.persisted && estado === 'saiu') voltar();
+  });
 
   function ajustarVolume(valor, adiar = false) {
     const nivel = Math.max(0, Math.min(100, valor));

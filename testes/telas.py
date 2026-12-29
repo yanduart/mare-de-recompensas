@@ -36,9 +36,9 @@ function enviar(method, params={}) {
     setTimeout(()=>falha(Error('Tempo excedido em '+method)), 12000).unref();
   });
 }
-async function avaliar(fn, contextId) {
+async function avaliar(fn, contextId, argumento) {
   const {result,exceptionDetails} = await enviar('Runtime.evaluate',
-    {expression:'('+fn+')()', returnByValue:true, awaitPromise:true, contextId});
+    {expression:'('+fn+')('+JSON.stringify(argumento)+')', returnByValue:true, awaitPromise:true, contextId});
   if (exceptionDetails) throw Error(exceptionDetails.exception?.description?.split('\n')[0] || exceptionDetails.text);
   return result.value;
 }
@@ -65,6 +65,79 @@ async function conferirBloqueio() {
 }
 // Os gestos devem atingir o quadro já pintado, inclusive em máquinas lentas.
 const pintar = () => avaliar(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true)))));
+
+// O Chrome bloqueia window.close() nas abas comuns que já navegaram.
+// Exercite a confirmação com toque e mouse e confira o destino real.
+async function clicar(id, celular) {
+  const ponto=await avaliar(id=>{
+    const el=document.getElementById(id);
+    const r=el.getBoundingClientRect();
+    const p={x:Math.floor(r.x+r.width/2),y:Math.floor(r.y+r.height/2)};
+    if (!el.contains(document.elementFromPoint(p.x,p.y))) throw Error('Botão inacessível: '+el.id);
+    return p;
+  },undefined,id);
+  if (celular) {
+    await toque('touchStart',ponto);
+    await esperar(75);
+    await toque('touchEnd');
+  } else {
+    for (const type of ['mousePressed','mouseReleased'])
+      await enviar('Input.dispatchMouseEvent',{type,...ponto,button:'left',clickCount:1});
+  }
+}
+async function sair(celular) {
+  await aguardar(()=>document.querySelector('#menu')?.hidden===false,'Menu indisponível para sair');
+  await pintar();
+  await clicar('configurar',celular);
+  await aguardar(()=>document.getElementById('janela').open,'Configurações não abriram');
+  await clicar('sair',celular);
+  await aguardar(()=>document.getElementById('confirmarSaida').open,'Sem confirmação de saída');
+  await clicar('encerrarJogo',celular);
+}
+
+async function conferirSaida(tamanho) {
+  const jogo=pathToFileURL(process.argv[4]).href+'#menu';
+  // A rotação ao deixar a tela cheia não pode prender o jogador no aviso.
+  await tamanho(667,290);
+  await pintar();
+  await avaliar(()=>{
+    window.close = history.back = () => {};
+  });
+  await sair(true);
+  await tamanho(390,844);
+  await pintar();
+  assert(await avaliar(()=>!document.getElementById('despedida').hidden &&
+    !document.getElementById('girarTela').open),'O aviso de rotação cobriu a saída');
+  await avaliar(()=>document.getElementById('acao').click());
+  await conferirBloqueio();
+  for (const celular of [true,false]) {
+    await enviar('Emulation.setTouchEmulationEnabled',{enabled:celular});
+    if (celular) await tamanho(844,390);
+    else await enviar('Emulation.setDeviceMetricsOverride',{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+    const anterior='data:text/html,<title>Anterior</title>';
+    await enviar('Page.navigate',{url:anterior});
+    await aguardar(()=>document.title==='Anterior','Página anterior ausente');
+    await enviar('Page.navigate',{url:jogo});
+    await sair(celular);
+    await aguardar(()=>document.title==='Anterior','A saída não voltou à página anterior');
+  }
+
+  // Uma janela aberta diretamente pelo jogo deve fechar, sem mexer na aba anterior.
+  const principal=sessionId;
+  sessionId=undefined;
+  const {targetId}=await enviar('Target.createTarget',{url:jogo});
+  ({sessionId}=await enviar('Target.attachToTarget',{targetId,flatten:true}));
+  await sair(false);
+  sessionId=undefined;
+  for (let i=0; i<80; i++) {
+    const {targetInfos}=await enviar('Target.getTargets');
+    if (!targetInfos.some(t=>t.targetId===targetId)) break;
+    await esperar(50);
+  }
+  assert(!(await enviar('Target.getTargets')).targetInfos.some(t=>t.targetId===targetId),'A janela própria ficou aberta');
+  sessionId=principal;
+  assert(await avaliar(()=>document.title==='Anterior'),'A saída afetou a aba original');
+}
 
 // Mede o documento em execução, incluindo recortes, sobreposições e rolagem nos diálogos.
 function conferir() {
@@ -203,6 +276,7 @@ try {
     }
     await avaliar(()=>document.getElementById('voltar').click());
   }
+  await conferirSaida(tamanho);
 } catch (erro) {
   console.error('Falha no teste de telas • '+erro.message);
   process.exitCode = 1;
@@ -223,10 +297,10 @@ def testar_telas():
         pagina.write_text(montar(), encoding="utf8")
         processo = subprocess.run(
             ["node", "--input-type=module", "-", navegador(), str(Path(pasta)/"perfil"), str(pagina)],
-            input=ROTEIRO.encode("utf-8"), cwd=RAIZ, creationflags=OCULTO, timeout=60)
+            input=ROTEIRO.encode("utf-8"), cwd=RAIZ, creationflags=OCULTO, timeout=90)
         if processo.returncode:
             raise SystemExit(processo.returncode)
-    print("Toque, rotação e controles das duas fases em celular e tablet OK.")
+    print("Toque, rotação, controles e saída pelo menu no celular e computador OK.")
 
 
 if __name__ == "__main__":

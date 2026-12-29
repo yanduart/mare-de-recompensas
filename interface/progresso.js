@@ -6,7 +6,7 @@ const Progresso = (() => {
   const sessao = location.protocol === 'file:' && /^\?save=(\d{1,5})\.([a-f0-9]{48})$/.exec(location.search);
   const url = sessao && 'http://127.0.0.1:' + sessao[1] + '/' + sessao[2];
   const inicial = {versao:1, recorde:0, vitoriasLeviata:0, som:true, volume:100};
-  let dados, pendente, escrevendo, temporizador, renovacao, erro = false;
+  let dados, pendente, escrevendo, temporizador, reativar, erro = false;
 
   function validar(d) {
     const pontos = n => Number.isSafeInteger(n) && n >= 0;
@@ -91,10 +91,11 @@ const Progresso = (() => {
     situacao(false);
     if (!url) return dados = doNavegador();
     addEventListener('pagehide', () => {
+      clearTimeout(reativar);
       if (pendente) navigator.sendBeacon(url, pendente);
       navigator.sendBeacon(url+'/fechar', '');
     });
-    renovacao = setInterval(() => {
+    setInterval(() => {
       if (pendente) gravar();
       else acessar().catch(() => situacao(true));
     }, 60000);
@@ -112,7 +113,7 @@ const Progresso = (() => {
 
   async function encerrar() {
     if (!url) return;
-    clearInterval(renovacao);
+    clearTimeout(reativar);
     await gravar();
     // Ao fechar a última janela, o Chrome pode sair antes de entregar o pagehide.
     const controle = new AbortController();
@@ -121,6 +122,9 @@ const Progresso = (() => {
       await fetch(url + '/fechar', {method:'POST', body:'', keepalive:true, signal:controle.signal});
     } catch { /* O pagehide ainda pode avisar o iniciador. */ }
     finally { clearTimeout(limite); }
+    // Se o navegador recusar o fechamento, mantenha o save da janela viva.
+    // Um GET cancela o encerramento do iniciador dentro dos dois segundos de tolerância.
+    reativar = setTimeout(() => acessar().catch(() => situacao(true)), 350);
   }
 
   function configurar(aplicar) {

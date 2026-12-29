@@ -114,7 +114,9 @@ Quando o relógio marca **1:00**, o Leviatã ocupa o lado direito. A barra verme
 
 Ao trocar de janela ou aba, a música, o relógio e os inimigos continuam. Você ainda pode perder vidas. O jogo solta as teclas e o arrasto para evitar movimentos involuntários. Quando a tela fica [oculta](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API), a partida usa um temporizador e dispensa o desenho dos quadros.
 
-Para pausar, pressione **P**, **Esc**, o botão de pausa ou abra as [configurações](previas/imagens/computador/configuracoes.png). **Continuar** retoma a partida. **Voltar ao menu** encerra a partida atual. Se o navegador [impedir o fechamento da aba](https://developer.mozilla.org/en-US/docs/Web/API/Window/close), **Sair do jogo** para o jogo e mostra a despedida. O volume e o estado de mudo ficam salvos. Reativar o som restaura o último volume usado.
+Para pausar, pressione **P**, **Esc**, o botão de pausa ou abra as [configurações](previas/imagens/computador/configuracoes.png). **Continuar** retoma a partida. **Voltar ao menu** encerra a partida atual. O volume e o estado de mudo ficam salvos. Reativar o som restaura o último volume usado.
+
+**Sair do jogo** fica na engrenagem do menu principal. Depois da confirmação, o jogo para, libera a tela cheia e tenta fechar a janela do atalho ou a aba aberta diretamente. Em uma aba com histórico, volta à página anterior. Se o navegador [impedir o fechamento](https://developer.mozilla.org/en-US/docs/Web/API/Window/close) e não houver como voltar, o site abre a [página do jogo no GitHub](https://github.com/yanduart/mare-de-recompensas). Na versão offline, você pode fechar a aba manualmente ou voltar ao menu.
 
 ## Música
 

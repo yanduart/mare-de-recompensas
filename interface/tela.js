@@ -4,10 +4,26 @@ const Tela = (() => {
   const toque = matchMedia('(pointer:coarse)');
   const retrato = matchMedia('(orientation:portrait)');
   const opcoes = document.getElementById('tela');
-  let aviso;
+  let aviso, encerrado = false, aoGirar;
+
+  function orientar() {
+    if (!aviso) return;
+    const bloquear = bloqueada();
+    if (aviso.open === bloquear) return;
+    if (bloquear) aviso.showModal();
+    else aviso.close();
+    aoGirar(bloquear);
+  }
+
+  function definirEncerrado(sair) {
+    // Sair da tela cheia pode devolver o celular à vertical.
+    encerrado = sair;
+    orientar();
+    if (sair && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
 
   function bloqueada() {
-    return Boolean(aviso && toque.matches && retrato.matches);
+    return Boolean(aviso && !encerrado && toque.matches && retrato.matches);
   }
 
   async function horizontal() {
@@ -31,16 +47,9 @@ const Tela = (() => {
     if (!document.fullscreenElement) screen.orientation?.unlock?.();
   });
 
-  function iniciar(aoGirar = () => {}) {
+  function iniciar(aoMudar = () => {}) {
     if (!toque.matches || document.body.classList.contains('previa') || aviso) return;
-    function orientar() {
-      const bloquear = bloqueada();
-      if (aviso.open === bloquear) return;
-      if (bloquear) aviso.showModal();
-      else aviso.close();
-      aoGirar(bloquear);
-    }
-
+    aoGirar = aoMudar;
     aviso = document.createElement('dialog');
     aviso.id = 'girarTela';
     aviso.setAttribute('closedby', 'none');
@@ -83,5 +92,5 @@ const Tela = (() => {
     }
     document.addEventListener('click', tentar, true);
   }
-  return { iniciar, bloqueada };
+  return { iniciar, bloqueada, definirEncerrado };
 })();
