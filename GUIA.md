@@ -159,6 +159,12 @@ Para testar sem refazer a galeria, execute `python -B testes/testar.py`. Para co
 
 Para gravar outra prévia da abertura, execute `python -B testes/gravar.py`. Use `python -B testes/gravar.py --gruta` para ouvir um ciclo de 14 segundos do vulto. As gravações usam os efeitos do próprio jogo e terminam com uma redução suave do volume. A exportação em MP3 requer o pacote Python `soundfile` com suporte a MP3.
 
+## Publicação
+
+A cada envio, o [GitHub Actions](.github/workflows/publicar.yml) executa os testes e prepara o site. Na branch `main`, o GitHub Pages só recebe a versão que passou nessas verificações. O [link do jogo](https://yanduart.github.io/mare-de-recompensas/) continua o mesmo.
+
+Para conferir o pacote antes de publicar, execute `python -B testes/publicar.py`. A pasta `distribuicao/site/` reúne a página com as duas fases, o manifesto, os ícones e as imagens de apresentação. O código-fonte fica no repositório. Os arquivos de progresso e o atalho do Windows ficam no seu computador.
+
 ## Ideias pesquisadas no GitHub
 
 - [Sunset Shader](https://github.com/nimeshm05/sunset-shader) mostra o uso de GLSL e WebGL 2 para desenhar o céu e o oceano em tempo real.
